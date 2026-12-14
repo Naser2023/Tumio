@@ -17,7 +17,7 @@ jobs:
       - name: Unpack source
         run: |
           cat source/*.b64 | base64 -d > /tmp/src.zip
-          echo "07f4c12910d02d41afc94a946c7e761fb4c03964008314b76b5574f940ab1934  /tmp/src.zip" | sha256sum -c -
+          echo "02afc8202b2a09d077a051316942a7d85d6fb9bda980e22f6a9bbda13af28c46  /tmp/src.zip" | sha256sum -c -
           mkdir -p work && unzip -q /tmp/src.zip -d work
           ls work/tumio
 
