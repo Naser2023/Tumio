@@ -17,7 +17,7 @@ jobs:
       - name: Unpack source
         run: |
           cat source/*.b64 | base64 -d > /tmp/src.zip
-          echo "73a332e8470c2a35e00e54427205b491126d92c2016115d9b8bd8714a3034a56  /tmp/src.zip" | sha256sum -c -
+          echo "4e1b32f9bd4ef6b0bcc159305747b0520b10802907662a25915f287d62dad50b  /tmp/src.zip" | sha256sum -c -
           mkdir -p work && unzip -q /tmp/src.zip -d work
           ls work/tumio
 
@@ -30,27 +30,27 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Unit tests (free flavor)
+        continue-on-error: true
+        run: gradle -p work/tumio testFreeDebugUnitTest --no-daemon --stacktrace
+
       - name: Build free flavor
         run: gradle -p work/tumio assembleFreeDebug --no-daemon --stacktrace
 
-      - name: Build torrent flavor
-        continue-on-error: true
-        run: gradle -p work/tumio assembleTorrentDebug --no-daemon --stacktrace
-
-      - name: Collect APKs
+      - name: Collect outputs
         run: |
           mkdir -p dist
-          find work/tumio/app/build/outputs/apk -name '*.apk' -exec cp {} dist/ \; || true
+          cp work/tumio/app/build/outputs/apk/free/debug/*.apk dist/tumio-0.3.0-free.apk
+          cp /tmp/src.zip dist/tumio-0.3.0-source.zip
           ls -la dist
 
       - uses: actions/upload-artifact@v4
         with:
-          name: tumio-apk
-          path: dist/*.apk
+          name: tumio-0.3.0
+          path: dist/*
 
-      - name: Publish release with the APKs
-        if: hashFiles('dist/*.apk') != ''
+      - name: Publish release with the APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "build-${GITHUB_RUN_NUMBER}" --title "Tumio build ${GITHUB_RUN_NUMBER}" --notes "APK built automatically from source" dist/*.apk
+          gh release create "build-${GITHUB_RUN_NUMBER}" --title "Tumio 0.3.0 build ${GITHUB_RUN_NUMBER}" --notes "Tumio 0.3.0 free flavor, built from source" dist/tumio-0.3.0-free.apk dist/tumio-0.3.0-source.zip
